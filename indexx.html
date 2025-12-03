@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Motion X Sleeve: Rendimiento y Protección Avanzada</title>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Open+Sans:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Variables de Colores */
+        :root {
+            --primary-color: #007bff; /* Azul vibrante */
+            --secondary-color: #FF4136; /* Rojo de acción */
+            --dark-bg: #1a1a1a;
+            --light-bg: #f8f9fa;
+            --text-color: #e0e0e0;
+            --heading-color: #ffffff;
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-dark: rgba(0, 0, 0, 0.4);
+        }
+
+        /* Estilos CSS Base */
+        body { 
+            font-family: 'Montserrat', sans-serif; /* Fuente moderna */
+            margin: 0; 
+            padding: 0; 
+            background-color: var(--light-bg); 
+            color: #333; 
+            line-height: 1.6;
+            overflow-x: hidden; /* Evita barras de desplazamiento horizontales por animaciones */
+        }
+
+        /* Hero Section (Cabecera) */
+        .hero { 
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #333 100%); /* Degradado oscuro */
+            color: var(--heading-color); 
+            padding: 100px 20px; /* Más padding para impacto */
+            text-align: center; 
+            position: relative;
+            overflow: hidden; /* Asegura que las animaciones dentro no se desborden */
+        }
+        .hero h1 { 
+            font-family: 'Open Sans', sans-serif; /* Título con fuente Open Sans */
+            font-size: 3.8em; /* Tamaño de fuente mayor */
+            margin-bottom: 20px; 
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px var(--shadow-dark); /* Sombra para el texto */
+            animation: fadeInDown 1s ease-out; /* Animación de entrada */
+        }
+        .hero p {
+            font-size: 1.4em; /* Tamaño de fuente mayor */
+            margin-bottom: 40px;
+            animation: fadeInUp 1.2s ease-out; /* Animación de entrada */
+            color: var(--text-color);
+        }
+
+        /* Botones de Llamada a la Acción (CTA) */
+        .cta-button { 
+            display: inline-block; 
+            background-color: var(--primary-color); 
+            color: white; 
+            padding: 18px 35px; /* Más padding */
+            margin-top: 25px;
+            font-size: 1.3em;
+            text-decoration: none;
+            border-radius: 50px; /* Botones más redondeados */
+            font-weight: bold;
+            letter-spacing: 1.5px;
+            transition: background-color 0.4s ease, transform 0.3s ease, box-shadow 0.3s ease; /* Transiciones suaves */
+            box-shadow: 0 8px 15px rgba(0,123,255,0.4); /* Sombra más pronunciada */
+            animation: popIn 0.8s ease-out 0.5s backwards; /* Animación de entrada con retraso */
+        }
+        .cta-button:hover { 
+            background-color: #0056b3; 
+            transform: translateY(-5px) scale(1.02); /* Efecto de elevación y ligera expansión */
+            box-shadow: 0 12px 20px rgba(0,123,255,0.6);
+        }
+
+        /* Secciones Generales */
+        .section { 
+            padding: 70px 20px; /* Más padding */
+            max-width: 1000px; 
+            margin: 0 auto; 
+            text-align: center; 
+            opacity: 0; /* Oculto inicialmente para animación */
+            transform: translateY(20px); /* Ligeramente desplazado */
+            transition: opacity 0.8s ease-out, transform 0.8s ease-out; /* Transición de aparición */
+        }
+        .section.fade-in {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .section h2 {
+            font-family: 'Montserrat', sans-serif;
+            font-size: 2.8em; /* Títulos de sección más grandes */
+            margin-bottom: 30px;
+            color: var(--dark-bg);
+            position: relative;
+            padding-bottom: 15px;
+        }
+        .section h2::after { /* Subrayado decorativo para los títulos */
+            content: '';
+            position: absolute;
+            left: 50%;
+            bottom: 0;
+            transform: translateX(-50%);
+            width: 80px;
+            height: 4px;
+            background-color: var(--secondary-color);
+            border-radius: 2px;
+        }
+        
+        /* Contenedor de Imágenes */
+        .img-container { 
+            text-align: center; 
+            margin: 30px 0; /* Más margen */
+            padding: 0; 
+        }
+        .img-container img {
+            max-width: 90% !important; /* Aumenta el tamaño máximo de las imágenes */
+            height: auto !important;
+            border-radius: 15px; /* Más redondeado */
+            box-shadow: 0 12px 25px var(--shadow-light); /* Sombra más suave */
+            object-fit: contain;
+            transition: transform 0.5s ease; /* Transición para hover */
+        }
+        .img-container img:hover {
+            transform: scale(1.03); /* Ligero zoom al pasar el ratón */
+        }
+
+        /* Estilo específico para el visual de Press Banca */
+        .press-banca-visual { 
+            margin-top: 40px; /* Más margen */
+            background-color: #fff; 
+            border: none !important; /* Eliminar borde */
+            padding: 40px; /* Más padding */
+            border-radius: 15px; /* Más redondeado */
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1); /* Sombra para la tarjeta */
+        }
+        .press-banca-visual p {
+            font-size: 1.2em;
+            color: #555;
+            font-style: italic;
+            max-width: 700px;
+            margin: 25px auto 0 auto;
+        }
+
+        /* Estilos de lista */
+        ul {
+            list-style-type: none; 
+            padding: 0; 
+            text-align: left; 
+            max-width: 700px; 
+            margin: 0 auto 30px auto; /* Ajuste de margen inferior */
+        }
+        ul li {
+            margin-bottom: 18px; /* Más espacio entre ítems */
+            font-size: 1.1em;
+            position: relative;
+            padding-left: 30px;
+            color: #444;
+        }
+        ul li::before { /* Icono personalizado para las viñetas */
+            content: '✅';
+            position: absolute;
+            left: 0;
+            color: var(--primary-color);
+            font-size: 1.2em;
+        }
+        
+        /* Sección final */
+        .section.dark-bg {
+            background: linear-gradient(45deg, #222 0%, #444 100%); /* Degradado para la sección oscura */
+            color: var(--heading-color);
+            padding-top: 80px;
+            padding-bottom: 80px;
+        }
+        .section.dark-bg h2 {
+            color: var(--heading-color);
+        }
+        .section.dark-bg .cta-button {
+            background-color: var(--secondary-color); /* Botón de acción rojo */
+            box-shadow: 0 8px 15px rgba(255,65,54,0.4);
+        }
+        .section.dark-bg .cta-button:hover {
+            background-color: #e6392d;
+            box-shadow: 0 12px 20px rgba(255,65,54,0.6);
+        }
+        .section.dark-bg p {
+            color: #ccc;
+        }
+
+        /* Animaciones CSS */
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Media Queries para Responsividad */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2.5em; }
+            .hero p { font-size: 1.1em; }
+            .cta-button { padding: 15px 25px; font-size: 1.1em; }
+            .section h2 { font-size: 2em; }
+            .section { padding: 40px 15px; }
+            ul li { font-size: 1em; }
+            .press-banca-visual { padding: 20px; }
+        }
+        @media (max-width: 480px) {
+            .hero h1 { font-size: 2em; letter-spacing: 1px; }
+            .hero p { font-size: 1em; }
+            .cta-button { padding: 12px 20px; font-size: 1em; }
+            .section h2 { font-size: 1.8em; }
+            .img-container img { max-width: 95% !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero">
+        <div class="img-container">
+            <img 
+                src="motinnxx.png" 
+                alt="Manga Motion X con Sensores Inteligentes" 
+                style="margin-bottom: 30px;"
+            >
+        </div>
+        
+        <h1>Desbloquea tu Máximo Potencial: Mejora tu Rendimiento y Protege tus Articulaciones con Motion X.</h1>
+        <p>La manga de compresión inteligente diseñada para el atleta serio que busca ir más allá de sus límites, **sin el riesgo de lesión**.</p>
+        
+        <a href="index.html" class="cta-button">
+            🚨 Prueba la Tecnología Motion X Hoy y Ve los Gráficos ➡️
+        </a>
+    </header>
+
+    <section class="section">
+      <h2>¿Cansado de que el Dolor Frene tus Ganancias?</h2>
+      
+      <ul style="list-style-type: none; padding: 0; text-align: left; max-width: 700px; margin: 0 auto 30px auto;">
+          
+          <li>
+              <h3 style="font-size: 1.5em; margin-bottom: 5px; color: #CC0000;">Dolor Post-Entrenamiento</h3>
+              <p style="margin: 0; padding-left: 5px;">Las molestias articulares te obligan a reducir la carga o saltarte sesiones.</p>
+          </li>
+  
+          <li>
+              <h3 style="font-size: 1.5em; margin-bottom: 5px; color: #CC0000;">Fatigas de Rendimiento</h3>
+              <p style="margin: 0; padding-left: 5px;">Sientes que tu técnica te limita y no puedes romper tus récords personales.</p>
+          </li>
+  
+          <li>
+              <h3 style="font-size: 1.5em; margin-bottom: 5px; color: #CC0000;">Miedo a la Lesión</h3>
+              <p style="margin: 0; padding-left: 5px;">La preocupación constante de una lesión grave que te saque del gimnasio por meses.</p>
+          </li>
+      </ul>
+  
+      <p style="font-size: 1.3em; margin-top: 30px;">
+          <strong>Con Motion X, Olvídate de los Límites.</strong> La manga no solo da soporte, sino que optimiza el flujo sanguíneo para una recuperación más rápida.
+      </p>
+  </section>
+
+    <section class="section dark-bg">
+        <h2>Es Hora de Entrenar como Nunca Antes.</h2>
+        <p style="font-size: 1.1em;">No pierdas otro entrenamiento por culpa del dolor o la preocupación. Da el salto a la tecnología de rendimiento que usan los profesionales.</p>
+        
+        <a href="index.html" class="cta-button">
+            ✅ Probar Producto Motion X y Ver Gráficos Técnicos
+        </a>
+        <p style="margin-top: 15px; font-size: 0.9em; color: #ccc;">(Serás redirigido a la página de datos y gráficos en index.html.)</p>
+    </section>
+
+    <script>
+        // JavaScript para añadir la clase 'fade-in' cuando la sección es visible
+        document.addEventListener('DOMContentLoaded', () => {
+            const sections = document.querySelectorAll('.section');
+
+            const observerOptions = {
+                root: null, // Observa el viewport
+                rootMargin: '0px',
+                threshold: 0.1 // 10% de la sección visible para activar
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('fade-in');
+                        observer.unobserve(entry.target); // Dejar de observar una vez que ha aparecido
+                    }
+                });
+            }, observerOptions);
+
+            sections.forEach(section => {
+                observer.observe(section);
+            });
+        });
+    </script>
+
+</body>
+</html>

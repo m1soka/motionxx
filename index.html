@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>Press Banca Tracker</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* === RESET BÁSICO === */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+/* === FUENTE Y BACKGROUND MODERNO === */
+body {
+    font-family: "Inter", Arial, sans-serif;
+    background: linear-gradient(135deg, #0f0f0f, #1c1c1c);
+    color: #fff;
+    padding: 30px;
+}
+
+/* === TITULOS === */
+h1 {
+    text-align: center;
+    font-size: 2.6rem;
+    margin-bottom: 20px;
+    color: #00c8ff;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+h2 {
+    margin-top: 35px;
+    font-size: 1.8rem;
+    color: #00aaff;
+    border-left: 5px solid #00aaff;
+    padding-left: 10px;
+}
+
+h3 {
+    margin-top: 15px;
+    margin-bottom: 10px;
+    color: #b4eaff;
+}
+
+/* === BOTONES === */
+button {
+    background: #00aaff;
+    border: none;
+    color: white;
+    padding: 12px 20px;
+    margin: 10px 5px;
+    font-size: 1rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.2s;
+    font-weight: bold;
+}
+
+button:hover {
+    background: #008bd1;
+    transform: translateY(-2px);
+}
+
+button:active {
+    transform: scale(0.97);
+}
+
+/* === INPUT === */
+input {
+    padding: 12px;
+    width: 230px;
+    border-radius: 10px;
+    border: 2px solid #008bd1;
+    background: #111;
+    color: #fff;
+    margin-bottom: 10px;
+}
+
+label {
+    font-weight: bold;
+    margin-right: 5px;
+}
+
+/* === SECCIONES === */
+section, div {
+    margin-top: 20px;
+}
+
+/* === CANVAS (GRÁFICOS) === */
+canvas {
+    margin-top: 20px;
+    padding: 10px;
+    background: #111;
+    border-radius: 15px;
+    box-shadow: 0 0 10px #00c8ff33;
+}
+
+/* === ANALYSIS TEXT === */
+#analysisText {
+    background: #111;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 10px #004bff44;
+    color: #d9f7ff;
+    font-size: 1.1rem;
+}
+
+/* === TABLA DE HISTORIAL === */
+#historyTable {
+    width: 100%;
+    margin-top: 20px;
+    border-collapse: collapse;
+    background: #111;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 0 12px #009dff44;
+}
+
+#historyTable th,
+#historyTable td {
+    padding: 12px;
+    border-bottom: 1px solid #333;
+}
+
+#historyTable th {
+    background-color: #008bd1;
+    color: #fff;
+    font-size: 1rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+#historyTable tr:hover {
+    background-color: #0f2a3a;
+    transition: 0.2s;
+}
+
+#historyTable td {
+    color: #cfefff;
+}
+
+/* === HR DECORATIVO === */
+hr {
+    border: none;
+    height: 2px;
+    background: linear-gradient(to right, #00c8ff44, #0044ff44);
+    margin: 40px 0;
+}
+
+    </style>
+</head>
+
+<body style="font-family: Arial;">
+    <h1>🏋️ Press Banca - Tracker</h1>
+    <h2>Tiempo Real (HTTP con filtro anti-ruido)</h2>
+
+    <label>IP del ESP32: </label>
+    <input id="ip" value="http://192.168.1.25">
+    <button onclick="start()">Iniciar</button>
+    <button onclick="saveRep()">Guardar Repetición</button>
+    <button onclick="resetRep()">Resetear Repetición</button>
+
+    <h3 id="status">Detenido</h3>
+
+    <canvas id="graph" width="400"></canvas>
+
+    <hr>
+
+    <h2>📊 Análisis de Última Repetición</h2>
+    <p id="analysisText"></p>
+    <canvas id="analysisGraph" width="400"></canvas>
+
+    <hr>
+
+    <h2>⭐ Historial de Repeticiones</h2>
+    <table id="historyTable" style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Error Promedio (°)</th>
+                <th>Calificación</th>
+            </tr>
+        </thead>
+        <tbody>
+            </tbody>
+    </table>
+
+<script>
+let chart, labels = [], dataPitch = [];
+let timer = null;
+
+// Variables para el historial y reseteo
+let repCount = 0;
+let history = []; 
+
+// -------------------- FILTROS OPTIMIZADOS --------------------
+let lastFiltered = 0;
+let movAvgBuffer = [];
+
+const alpha = 0.12; 
+const windowSize = 7; 
+
+function applyFilters(raw) {
+    let lowFiltered = alpha * raw + (1 - alpha) * lastFiltered;
+    lastFiltered = lowFiltered;
+
+    movAvgBuffer.push(lowFiltered);
+    if (movAvgBuffer.length > windowSize) {
+        movAvgBuffer.shift();
+    }
+
+    let avg = movAvgBuffer.reduce((a, b) => a + b, 0) / movAvgBuffer.length;
+    return avg; 
+}
+
+// Datos guardados
+let savedPitch = [];
+
+// -------------------- CURVA IDEAL SINUSOIDAL FINAL (FORMA DE CAMPANA) --------------------
+function generateIdealCurve(D, N = 100) {
+    // Define los límites de la señal de pitch (ejemplo: de -30° a +30°)
+    const maxPitch = 30; 
+    const minPitch = -30;
+    
+    const amplitude = (maxPitch - minPitch); // Amplitud total de 60
+    
+    let ideal = [];
+    for (let i = 0; i < N; i++) {
+        let t = i / (N - 1); // t va de 0 a 1
+
+        // Usamos una función basada en coseno que va de MIN a MAX y vuelve a MIN
+        let angle = 2 * Math.PI * t; 
+        
+        // Fórmula: y = (1 - cos(2*PI*t)) * Amplitud_total / 2 + minPitch
+        // (1 - cos(angle)) va de 0 a 2.
+        // * t=0: y = (1 - 1) * 30 + (-30) = -30 (Min)
+        // * t=0.5: y = (1 - (-1)) * 30 + (-30) = 60 - 30 = 30 (Max)
+        // * t=1: y = (1 - 1) * 30 + (-30) = -30 (Min)
+        let finalY = (1 - Math.cos(angle)) * amplitude / 2 + minPitch;
+
+        ideal.push(finalY);
+    }
+    return ideal;
+}
+
+
+// -------------------- LECTURA ESP32 --------------------
+function start() {
+    if (timer) return;
+
+    const ip = document.getElementById("ip").value;
+
+    document.getElementById("status").innerText = "Conectando...";
+
+    timer = setInterval(() => {
+        fetch(ip)
+            .then(r => r.json())
+            .then(d => {
+                document.getElementById("status").innerText = "Recibiendo datos";
+
+                let filteredPitch = applyFilters(d.pitch);
+
+                labels.push("");
+                dataPitch.push(filteredPitch);
+
+                if (labels.length > 200) {
+                    labels.shift();
+                    dataPitch.shift();
+                }
+                chart.update();
+            })
+            .catch(() => {
+                document.getElementById("status").innerText = "Desconectado";
+                clearInterval(timer);
+                timer = null;
+            });
+    }, 40);
+}
+
+function resetRep() {
+    if (timer) {
+        clearInterval(timer);
+        timer = null;
+    }
+    document.getElementById("status").innerText = "Repetición Reseteada. Pulse Iniciar.";
+    
+    labels.length = 0;
+    dataPitch.length = 0;
+    chart.update();
+
+    lastFiltered = 0;
+    movAvgBuffer.length = 0;
+}
+
+function saveRep() {
+    if (dataPitch.length < 10) {
+        document.getElementById("analysisText").innerText =
+            "No hay suficientes datos para guardar. Inicie la lectura.";
+        return;
+    }
+
+    savedPitch = [...dataPitch];
+    const analysisResult = analyzeRep();
+
+    if (analysisResult.error !== 999) {
+        repCount++; 
+        updateHistory(analysisResult); 
+    }
+    
+    resetRep(); 
+    document.getElementById("status").innerText = "Datos guardados. Listo para la siguiente. Pulse Iniciar.";
+}
+
+
+// -------------------- ANALIZAR REP --------------------
+function analyzeRep() {
+    if (savedPitch.length < 10) {
+        return { error: 999, text: "No hay suficientes datos para analizar." };
+    }
+
+    let D = savedPitch.length;
+
+    let idealPitch = generateIdealCurve(D, 100);
+
+    let scaled = [];
+    for (let i = 0; i < idealPitch.length; i++) {
+        let index = Math.floor(i * (savedPitch.length / idealPitch.length));
+        scaled.push(savedPitch[index]);
+    }
+
+    let sumError = 0;
+    for (let i = 0; i < idealPitch.length; i++) {
+        sumError += Math.abs(scaled[i] - idealPitch[i]);
+    }
+    let error = (sumError / idealPitch.length); 
+    let errorFixed = error.toFixed(2); 
+
+    let text = "";
+
+    if (error > 20) {
+        text = ` Técnica deficiente (${errorFixed}°). Se recomienda bajar la carga.`;
+    } else if (error > 10) {
+        text = ` Técnica correcta (${errorFixed}°). Mantener el control.`;
+    } else {
+        text = ` Excelente técnica (${errorFixed}°). Muy BI.`;
+    }
+
+    document.getElementById("analysisText").innerText = 
+        `Error promedio: ${errorFixed}°\n\n${text}`;
+
+
+    // -------------------- Graficar comparación --------------------
+    const ctx2 = document.getElementById("analysisGraph");
+
+    if (window.analysisChart) {
+        window.analysisChart.destroy();
+    }
+
+    window.analysisChart = new Chart(ctx2, {
+        type: "line",
+        data: {
+            labels: idealPitch.map((_, i) => i),
+            datasets: [
+                {
+                    label: "Grafico Ideal", 
+                    data: idealPitch,
+                    borderColor: 'rgb(75, 192, 192)',
+                    tension: 0.1,
+                    borderWidth: 4, 
+                    pointRadius: 0
+                },
+                {
+                    label: "Tu repetición (filtrada)",
+                    data: scaled,
+                    borderColor: 'rgb(255, 99, 132)',
+                    tension: 0.1,
+                    borderWidth: 2,
+                    pointRadius: 0
+                }
+            ]
+        },
+        options: { animation: false }
+    });
+    
+    return { 
+        error: errorFixed, 
+        summary: text,
+    };
+}
+
+// -------------------- HISTORIAL --------------------
+function updateHistory(analysisResult) {
+    const newEntry = {
+        id: repCount,
+        error: analysisResult.error,
+        summary: analysisResult.summary
+    };
+
+    history.push(newEntry);
+
+    const tableBody = document.querySelector("#historyTable tbody");
+    const newRow = tableBody.insertRow(0); 
+
+    newRow.insertCell(0).innerText = newEntry.id;
+    newRow.insertCell(1).innerText = `${newEntry.error}°`;
+    newRow.insertCell(2).innerText = newEntry.summary.replace(/ \(.*/, '').trim(); 
+}
+
+
+// -------------------- GRAFICO EN TIEMPO REAL --------------------
+window.onload = () => {
+    const ctx = document.getElementById("graph");
+
+    chart = new Chart(ctx, {
+        type: "line",
+        data: {
+            labels: labels,
+            datasets: [{
+                label: "Pitch filtrado (°)",
+                data: dataPitch,
+                borderColor: 'rgb(54, 162, 235)',
+                borderWidth: 2,
+                pointRadius: 0, 
+                tension: 0.3 
+            }]
+        },
+        options: { 
+            animation: false,
+            scales: {
+                y: {
+                    min: -50,
+                    max: 50
+                }
+            }
+        }
+    });
+};
+</script>
