@@ -1,0 +1,102 @@
+:root {
+    color-scheme: dark;
+    --page: #0b1017;
+    --panel: #131b25;
+    --line: #293644;
+    --text: #f1f6fa;
+    --muted: #a8bacb;
+    --accent: #51e1ca;
+    --reference: #f8b768;
+    font: 16px/1.5 "Inter", "Segoe UI", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+body, h1, h2, p { margin: 0; }
+body { background: var(--page); color: var(--text); }
+.wrap { width: min(1120px, 92%); margin: auto; }
+header { border-bottom: 1px solid var(--line); }
+header .wrap, .heading, .brand, .stats, .caption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+header .wrap { min-height: 72px; }
+.brand { font-size: 1.28rem; font-weight: 750; letter-spacing: -.035em; }
+.brand svg, #state, #repSource { color: var(--accent); }
+h1 { font-size: clamp(1.8rem, 4vw, 2.4rem); letter-spacing: -.04em; margin: 25px 0 20px; }
+h2 { font-size: 1.17rem; letter-spacing: -.015em; }
+#state, #repSource { font-size: .85rem; font-weight: 600; }
+#state::before { content: "●"; margin-right: 7px; }
+.grid { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, 1fr); gap: 18px; }
+section, dialog {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: clamp(16px, 2.4vw, 28px);
+}
+section { min-width: 0; }
+.stats { justify-content: flex-start; margin: 16px 0; gap: clamp(28px, 6vw, 80px); }
+.stats span, .caption, #device, #status, .empty, footer, th, dialog p {
+    color: var(--muted);
+    font-size: .92rem;
+}
+.stats strong {
+    display: block;
+    font: 600 clamp(1.35rem, 2.5vw, 1.85rem)/1.35 "Inter", "Segoe UI", Arial, sans-serif;
+    font-variant-numeric: tabular-nums;
+}
+.stats div:first-child strong { color: var(--accent); }
+canvas { width: 100%; height: 206px; display: block; }
+.caption { justify-content: center; gap: 18px; font-size: .8rem; margin-top: 8px; }
+.caption span::before {
+    content: "";
+    display: inline-block;
+    vertical-align: middle;
+    width: 20px;
+    border-top: 3px solid var(--accent);
+    margin-right: 8px;
+}
+.caption span:last-child::before { border-top: 2px dashed var(--reference); }
+button, fieldset, #ip {
+    font: inherit;
+    width: 100%;
+    border: 1px solid #39495b;
+    background: var(--page);
+    border-radius: 10px;
+    color: inherit;
+    padding: 11px;
+}
+button { font-weight: 650; cursor: pointer; margin-top: 10px; background: #223043; }
+button.primary { background: var(--accent); border-color: transparent; color: #082521; }
+button.plain, #help { background: transparent; color: var(--muted); border-color: transparent; }
+#help { width: auto; margin: 0; font-size: .92rem; padding-inline: 0; }
+#help span { margin-left: 4px; padding: 2px 6px; border: 1px solid; border-radius: 50%; }
+button:hover:enabled { filter: brightness(1.18); }
+button:disabled { cursor: default; opacity: .52; }
+fieldset { display: flex; padding: 4px; margin: 22px 0 15px; }
+legend, input[type=radio] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+fieldset label { flex: 1; text-align: center; border-radius: 7px; padding: 9px; cursor: pointer; font-weight: 600; }
+label:has(:checked) { color: var(--accent); background: #193839; }
+label:has(:disabled) { cursor: default; }
+label:has(:focus-visible), button:focus-visible, #ip:focus-visible { outline: 2px solid var(--reference); outline-offset: 2px; }
+#ip { display: block; color: var(--text); margin: 6px 0 12px; }
+#status { min-height: 3em; margin-bottom: 12px; }
+.empty { margin-top: 16px; }
+table { width: 100%; border-collapse: collapse; font-size: .9rem; margin-top: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 0; border-bottom: 1px solid var(--line); }
+th:last-child, td:last-child { text-align: right; }
+footer { padding: 22px 0 30px; font-size: .84rem; }
+dialog { width: min(470px, 92%); }
+dialog p { margin: 15px 0; }
+dialog b { color: var(--text); }
+dialog::backdrop { background: #020710bf; }
+@media (max-width: 780px) {
+    .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    header .wrap { min-height: 58px; }
+    h1 { margin: 12px 0; }
+    canvas { height: 150px; }
+    .stats { margin: 8px 0; }
+    fieldset { margin: 10px 0; }
+    #status { margin: 0; }
+    th, td { font-size: .8rem; }
+}
