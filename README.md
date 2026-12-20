@@ -48,3 +48,9 @@ Las pruebas cubren el filtro, entradas inválidas, el mínimo de muestras, el re
 ## Asistencia de IA
 
 La revisión asistida por IA señaló que una petición pendiente podía entregar datos después de reiniciar la captura. La prueba `test_late_read_after_reset` difiere la entrega de una lectura hasta después del reinicio y comprueba que el contador sigue en cero. La interfaz cancela la sesión y comprueba su estado al recibir la respuesta.
+
+## Qué aprendí
+
+Aprendí a separar el procesamiento de la señal en JavaScript de su representación en un lienzo HTML. Con una señal de entrada conocida puedo comprobar el filtro y la comparación entre curvas sin depender de la conexión al sensor. La desviación por sí sola no mide la calidad del ejercicio.
+
+El código propio se distribuye con [licencia MIT](LICENSE).
